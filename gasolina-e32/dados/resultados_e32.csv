@@ -1,0 +1,28 @@
+uf,estado,regiao,preco_gasolina_c_atual,preco_etanol_hidratado,preco_etanol_anidro_estimado,preco_gasolina_pura_estimado,preco_gasolina_e32_estimado,reducao_rs_litro,reducao_percentual
+AC,Acre,Norte,8.6,5.2,5.2,10.0571,8.5029,0.0971,1.13
+AP,Amapá,Norte,7.9,4.9,4.9,9.1857,7.8143,0.0857,1.08
+AM,Amazonas,Norte,7.7,4.95,4.95,8.8786,7.6214,0.0786,1.02
+PA,Pará,Norte,7.2,4.6,4.6,8.3143,7.1257,0.0743,1.03
+RO,Rondônia,Norte,7.5,5.56,5.56,8.3314,7.4446,0.0554,0.74
+RR,Roraima,Norte,8.99,5.35,5.35,10.55,8.886,0.104,1.16
+TO,Tocantins,Norte,6.95,4.3,4.3,8.0857,6.8743,0.0757,1.09
+AL,Alagoas,Nordeste,6.9,5.05,5.05,7.6929,6.8471,0.0529,0.77
+BA,Bahia,Nordeste,6.7,4.6,4.6,7.6,6.64,0.06,0.9
+CE,Ceará,Nordeste,6.85,4.75,4.75,7.75,6.79,0.06,0.88
+MA,Maranhão,Nordeste,6.8,4.55,4.55,7.7643,6.7357,0.0643,0.95
+PB,Paraíba,Nordeste,6.75,4.7,4.7,7.6286,6.6914,0.0586,0.87
+PE,Pernambuco,Nordeste,6.95,4.9,4.9,7.8286,6.8914,0.0586,0.84
+PI,Piauí,Nordeste,6.9,4.65,4.65,7.8643,6.8357,0.0643,0.93
+RN,Rio Grande do Norte,Nordeste,6.8,4.6,4.6,7.7429,6.7371,0.0629,0.92
+SE,Sergipe,Nordeste,6.75,4.55,4.55,7.6929,6.6871,0.0629,0.93
+DF,Distrito Federal,Centro-Oeste,6.3,4.01,4.01,7.2814,6.2346,0.0654,1.04
+GO,Goiás,Centro-Oeste,6.2,3.97,3.97,7.1557,6.1363,0.0637,1.03
+MT,Mato Grosso,Centro-Oeste,6.73,3.65,3.65,8.05,6.642,0.088,1.31
+MS,Mato Grosso do Sul,Centro-Oeste,6.1,3.75,3.75,7.1071,6.0329,0.0671,1.1
+ES,Espírito Santo,Sudeste,6.4,4.2,4.2,7.3429,6.3371,0.0629,0.98
+MG,Minas Gerais,Sudeste,6.35,4.19,4.19,7.2757,6.2883,0.0617,0.97
+RJ,Rio de Janeiro,Sudeste,6.55,4.35,4.35,7.4929,6.4871,0.0629,0.96
+SP,São Paulo,Sudeste,5.9,3.81,3.81,6.7957,5.8403,0.0597,1.01
+PR,Paraná,Sul,6.15,3.85,3.85,7.1357,6.0843,0.0657,1.07
+RS,Rio Grande do Sul,Sul,6.6,4.85,4.85,7.35,6.55,0.05,0.76
+SC,Santa Catarina,Sul,6.25,4.34,4.34,7.0686,6.1954,0.0546,0.87

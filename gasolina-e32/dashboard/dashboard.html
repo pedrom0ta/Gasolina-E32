@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard — Impacto da Gasolina E32 nos Estados do Brasil</title>
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<style>
+  :root {
+    --bg: #f7f8fa; --card-bg: #ffffff; --text: #1a1d23; --muted: #667085;
+    --accent: #2f9e44; --accent-red: #e03131; --border: #e5e7eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+  }
+  header {
+    background: linear-gradient(135deg, #1b4332, #2f9e44);
+    color: white; padding: 28px 32px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 24px; }
+  header p { margin: 0; opacity: 0.9; font-size: 14px; max-width: 900px; }
+  .container { max-width: 1300px; margin: 0 auto; padding: 24px; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px; margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .kpi .value.green { color: var(--accent); }
+  .controls {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px 18px; margin-bottom: 20px; display: flex; gap: 16px; align-items: center;
+    flex-wrap: wrap;
+  }
+  .controls label { font-size: 13px; color: var(--muted); margin-right: 6px; }
+  select {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px;
+  }
+  .grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;
+  }
+  .card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; grid-column: span 1;
+  }
+  .card.full { grid-column: span 2; }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .card.full { grid-column: span 1; }
+  }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 30px 16px; }
+  .disclaimer {
+    background: #fff9db; border: 1px solid #ffe066; border-radius: 10px;
+    padding: 14px 18px; font-size: 13px; color: #664d03; margin-bottom: 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Impacto da Gasolina E32 nos Estados do Brasil</h1>
+  <p>Estimativa do efeito do aumento da mistura obrigatória de etanol anidro na gasolina de 30% (E30) para 32% (E32)
+  sobre o preço médio da gasolina em cada unidade federativa, a partir de preços de referência da ANP.</p>
+</header>
+
+<div class="container">
+
+  <div class="disclaimer">
+    <strong>Aviso metodológico:</strong> os valores exibidos são <strong>estimativas</strong>, calculadas a partir de
+    preços médios de referência da ANP (gasolina comum e etanol hidratado) e da variação anunciada da mistura obrigatória
+    de etanol (30% → 32%). O Governo Federal estimou uma redução média nacional de aproximadamente
+    <strong>R$ 0,03/L</strong>; este projeto calcula uma estimativa própria, específica por estado, considerando os preços
+    locais de gasolina e etanol — os números podem diferir do valor oficial por usarem metodologias distintas.
+    Não são previsões oficiais de preço.
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="label">Preço médio atual da gasolina</div>
+      <div class="value">R$ 6.880</div></div>
+    <div class="kpi"><div class="label">Preço médio do etanol</div>
+      <div class="value">R$ 4.525</div></div>
+    <div class="kpi"><div class="label">Preço médio estimado — E32</div>
+      <div class="value green">R$ 6.813</div></div>
+    <div class="kpi"><div class="label">Redução média estimada</div>
+      <div class="value green">R$ 0.067 (0.98%)</div></div>
+  </div>
+
+  <div class="controls">
+    <div>
+      <label for="filtroRegiao">Filtrar por região:</label>
+      <select id="filtroRegiao" onchange="atualizarTudo()">
+        <option value="Todas">Todas as regiões</option>
+        <option value="Norte">Norte</option>
+        <option value="Nordeste">Nordeste</option>
+        <option value="Centro-Oeste">Centro-Oeste</option>
+        <option value="Sudeste">Sudeste</option>
+        <option value="Sul">Sul</option>
+      </select>
+    </div>
+    <div>
+      <label for="ordenacao">Ordenar ranking por:</label>
+      <select id="ordenacao" onchange="atualizarTudo()">
+        <option value="reducao_rs_litro">Redução em R$/L</option>
+        <option value="reducao_percentual">Redução percentual</option>
+        <option value="preco_gasolina_c_atual">Preço atual da gasolina</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card full"><div id="mapa" style="height:520px;"></div></div>
+    <div class="card full"><div id="ranking" style="height:620px;"></div></div>
+    <div class="card"><div id="antesDepois" style="height:480px;"></div></div>
+    <div class="card"><div id="dispersao" style="height:480px;"></div></div>
+  </div>
+
+</div>
+
+<footer>
+  Fonte dos preços de referência: ANP — Agência Nacional do Petróleo, Gás Natural e Biocombustíveis.
+  Estimativas próprias deste projeto. Não constitui aconselhamento financeiro ou previsão oficial de preços.
+</footer>
+
+<script>
+const DADOS = [{"uf": "RR", "estado": "Roraima", "regiao": "Norte", "preco_gasolina_c_atual": 8.99, "preco_etanol_hidratado": 5.35, "preco_etanol_anidro_estimado": 5.35, "preco_gasolina_pura_estimado": 10.55, "preco_gasolina_e32_estimado": 8.886, "reducao_rs_litro": 0.104, "reducao_percentual": 1.16}, {"uf": "AC", "estado": "Acre", "regiao": "Norte", "preco_gasolina_c_atual": 8.6, "preco_etanol_hidratado": 5.2, "preco_etanol_anidro_estimado": 5.2, "preco_gasolina_pura_estimado": 10.0571, "preco_gasolina_e32_estimado": 8.5029, "reducao_rs_litro": 0.0971, "reducao_percentual": 1.13}, {"uf": "MT", "estado": "Mato Grosso", "regiao": "Centro-Oeste", "preco_gasolina_c_atual": 6.73, "preco_etanol_hidratado": 3.65, "preco_etanol_anidro_estimado": 3.65, "preco_gasolina_pura_estimado": 8.05, "preco_gasolina_e32_estimado": 6.642, "reducao_rs_litro": 0.088, "reducao_percentual": 1.31}, {"uf": "AP", "estado": "Amapá", "regiao": "Norte", "preco_gasolina_c_atual": 7.9, "preco_etanol_hidratado": 4.9, "preco_etanol_anidro_estimado": 4.9, "preco_gasolina_pura_estimado": 9.1857, "preco_gasolina_e32_estimado": 7.8143, "reducao_rs_litro": 0.0857, "reducao_percentual": 1.08}, {"uf": "AM", "estado": "Amazonas", "regiao": "Norte", "preco_gasolina_c_atual": 7.7, "preco_etanol_hidratado": 4.95, "preco_etanol_anidro_estimado": 4.95, "preco_gasolina_pura_estimado": 8.8786, "preco_gasolina_e32_estimado": 7.6214, "reducao_rs_litro": 0.0786, "reducao_percentual": 1.02}, {"uf": "TO", "estado": "Tocantins", "regiao": "Norte", "preco_gasolina_c_atual": 6.95, "preco_etanol_hidratado": 4.3, "preco_etanol_anidro_estimado": 4.3, "preco_gasolina_pura_estimado": 8.0857, "preco_gasolina_e32_estimado": 6.8743, "reducao_rs_litro": 0.0757, "reducao_percentual": 1.09}, {"uf": "PA", "estado": "Pará", "regiao": "Norte", "preco_gasolina_c_atual": 7.2, "preco_etanol_hidratado": 4.6, "preco_etanol_anidro_estimado": 4.6, "preco_gasolina_pura_estimado": 8.3143, "preco_gasolina_e32_estimado": 7.1257, "reducao_rs_litro": 0.0743, "reducao_percentual": 1.03}, {"uf": "MS", "estado": "Mato Grosso do Sul", "regiao": "Centro-Oeste", "preco_gasolina_c_atual": 6.1, "preco_etanol_hidratado": 3.75, "preco_etanol_anidro_estimado": 3.75, "preco_gasolina_pura_estimado": 7.1071, "preco_gasolina_e32_estimado": 6.0329, "reducao_rs_litro": 0.0671, "reducao_percentual": 1.1}, {"uf": "PR", "estado": "Paraná", "regiao": "Sul", "preco_gasolina_c_atual": 6.15, "preco_etanol_hidratado": 3.85, "preco_etanol_anidro_estimado": 3.85, "preco_gasolina_pura_estimado": 7.1357, "preco_gasolina_e32_estimado": 6.0843, "reducao_rs_litro": 0.0657, "reducao_percentual": 1.07}, {"uf": "DF", "estado": "Distrito Federal", "regiao": "Centro-Oeste", "preco_gasolina_c_atual": 6.3, "preco_etanol_hidratado": 4.01, "preco_etanol_anidro_estimado": 4.01, "preco_gasolina_pura_estimado": 7.2814, "preco_gasolina_e32_estimado": 6.2346, "reducao_rs_litro": 0.0654, "reducao_percentual": 1.04}, {"uf": "MA", "estado": "Maranhão", "regiao": "Nordeste", "preco_gasolina_c_atual": 6.8, "preco_etanol_hidratado": 4.55, "preco_etanol_anidro_estimado": 4.55, "preco_gasolina_pura_estimado": 7.7643, "preco_gasolina_e32_estimado": 6.7357, "reducao_rs_litro": 0.0643, "reducao_percentual": 0.95}, {"uf": "PI", "estado": "Piauí", "regiao": "Nordeste", "preco_gasolina_c_atual": 6.9, "preco_etanol_hidratado": 4.65, "preco_etanol_anidro_estimado": 4.65, "preco_gasolina_pura_estimado": 7.8643, "preco_gasolina_e32_estimado": 6.8357, "reducao_rs_litro": 0.0643, "reducao_percentual": 0.93}, {"uf": "GO", "estado": "Goiás", "regiao": "Centro-Oeste", "preco_gasolina_c_atual": 6.2, "preco_etanol_hidratado": 3.97, "preco_etanol_anidro_estimado": 3.97, "preco_gasolina_pura_estimado": 7.1557, "preco_gasolina_e32_estimado": 6.1363, "reducao_rs_litro": 0.0637, "reducao_percentual": 1.03}, {"uf": "RN", "estado": "Rio Grande do Norte", "regiao": "Nordeste", "preco_gasolina_c_atual": 6.8, "preco_etanol_hidratado": 4.6, "preco_etanol_anidro_estimado": 4.6, "preco_gasolina_pura_estimado": 7.7429, "preco_gasolina_e32_estimado": 6.7371, "reducao_rs_litro": 0.0629, "reducao_percentual": 0.92}, {"uf": "SE", "estado": "Sergipe", "regiao": "Nordeste", "preco_gasolina_c_atual": 6.75, "preco_etanol_hidratado": 4.55, "preco_etanol_anidro_estimado": 4.55, "preco_gasolina_pura_estimado": 7.6929, "preco_gasolina_e32_estimado": 6.6871, "reducao_rs_litro": 0.0629, "reducao_percentual": 0.93}, {"uf": "RJ", "estado": "Rio de Janeiro", "regiao": "Sudeste", "preco_gasolina_c_atual": 6.55, "preco_etanol_hidratado": 4.35, "preco_etanol_anidro_estimado": 4.35, "preco_gasolina_pura_estimado": 7.4929, "preco_gasolina_e32_estimado": 6.4871, "reducao_rs_litro": 0.0629, "reducao_percentual": 0.96}, {"uf": "ES", "estado": "Espírito Santo", "regiao": "Sudeste", "preco_gasolina_c_atual": 6.4, "preco_etanol_hidratado": 4.2, "preco_etanol_anidro_estimado": 4.2, "preco_gasolina_pura_estimado": 7.3429, "preco_gasolina_e32_estimado": 6.3371, "reducao_rs_litro": 0.0629, "reducao_percentual": 0.98}, {"uf": "MG", "estado": "Minas Gerais", "regiao": "Sudeste", "preco_gasolina_c_atual": 6.35, "preco_etanol_hidratado": 4.19, "preco_etanol_anidro_estimado": 4.19, "preco_gasolina_pura_estimado": 7.2757, "preco_gasolina_e32_estimado": 6.2883, "reducao_rs_litro": 0.0617, "reducao_percentual": 0.97}, {"uf": "CE", "estado": "Ceará", "regiao": "Nordeste", "preco_gasolina_c_atual": 6.85, "preco_etanol_hidratado": 4.75, "preco_etanol_anidro_estimado": 4.75, "preco_gasolina_pura_estimado": 7.75, "preco_gasolina_e32_estimado": 6.79, "reducao_rs_litro": 0.06, "reducao_percentual": 0.88}, {"uf": "BA", "estado": "Bahia", "regiao": "Nordeste", "preco_gasolina_c_atual": 6.7, "preco_etanol_hidratado": 4.6, "preco_etanol_anidro_estimado": 4.6, "preco_gasolina_pura_estimado": 7.6, "preco_gasolina_e32_estimado": 6.64, "reducao_rs_litro": 0.06, "reducao_percentual": 0.9}, {"uf": "SP", "estado": "São Paulo", "regiao": "Sudeste", "preco_gasolina_c_atual": 5.9, "preco_etanol_hidratado": 3.81, "preco_etanol_anidro_estimado": 3.81, "preco_gasolina_pura_estimado": 6.7957, "preco_gasolina_e32_estimado": 5.8403, "reducao_rs_litro": 0.0597, "reducao_percentual": 1.01}, {"uf": "PE", "estado": "Pernambuco", "regiao": "Nordeste", "preco_gasolina_c_atual": 6.95, "preco_etanol_hidratado": 4.9, "preco_etanol_anidro_estimado": 4.9, "preco_gasolina_pura_estimado": 7.8286, "preco_gasolina_e32_estimado": 6.8914, "reducao_rs_litro": 0.0586, "reducao_percentual": 0.84}, {"uf": "PB", "estado": "Paraíba", "regiao": "Nordeste", "preco_gasolina_c_atual": 6.75, "preco_etanol_hidratado": 4.7, "preco_etanol_anidro_estimado": 4.7, "preco_gasolina_pura_estimado": 7.6286, "preco_gasolina_e32_estimado": 6.6914, "reducao_rs_litro": 0.0586, "reducao_percentual": 0.87}, {"uf": "RO", "estado": "Rondônia", "regiao": "Norte", "preco_gasolina_c_atual": 7.5, "preco_etanol_hidratado": 5.56, "preco_etanol_anidro_estimado": 5.56, "preco_gasolina_pura_estimado": 8.3314, "preco_gasolina_e32_estimado": 7.4446, "reducao_rs_litro": 0.0554, "reducao_percentual": 0.74}, {"uf": "SC", "estado": "Santa Catarina", "regiao": "Sul", "preco_gasolina_c_atual": 6.25, "preco_etanol_hidratado": 4.34, "preco_etanol_anidro_estimado": 4.34, "preco_gasolina_pura_estimado": 7.0686, "preco_gasolina_e32_estimado": 6.1954, "reducao_rs_litro": 0.0546, "reducao_percentual": 0.87}, {"uf": "AL", "estado": "Alagoas", "regiao": "Nordeste", "preco_gasolina_c_atual": 6.9, "preco_etanol_hidratado": 5.05, "preco_etanol_anidro_estimado": 5.05, "preco_gasolina_pura_estimado": 7.6929, "preco_gasolina_e32_estimado": 6.8471, "reducao_rs_litro": 0.0529, "reducao_percentual": 0.77}, {"uf": "RS", "estado": "Rio Grande do Sul", "regiao": "Sul", "preco_gasolina_c_atual": 6.6, "preco_etanol_hidratado": 4.85, "preco_etanol_anidro_estimado": 4.85, "preco_gasolina_pura_estimado": 7.35, "preco_gasolina_e32_estimado": 6.55, "reducao_rs_litro": 0.05, "reducao_percentual": 0.76}];
+const GEOJSON_URL = "https://raw.githubusercontent.com/codeforamerica/click_that_hood/master/public/data/brazil-states.geojson";
+
+let geojsonCache = null;
+
+function dadosFiltrados() {
+  const regiao = document.getElementById('filtroRegiao').value;
+  if (regiao === 'Todas') return DADOS;
+  return DADOS.filter(d => d.regiao === regiao);
+}
+
+function renderMapa(dados) {
+  const trace = [{
+    type: 'choropleth',
+    geojson: geojsonCache,
+    locations: dados.map(d => d.estado),
+    z: dados.map(d => d.reducao_rs_litro),
+    featureidkey: 'properties.name',
+    colorscale: 'RdYlGn',
+    colorbar: { title: 'R$/L' },
+    text: dados.map(d => `${d.estado}<br>Redução: R$ ${d.reducao_rs_litro.toFixed(3)}/L (${d.reducao_percentual.toFixed(2)}%)<br>Atual: R$ ${d.preco_gasolina_c_atual.toFixed(2)} → E32: R$ ${d.preco_gasolina_e32_estimado.toFixed(3)}`),
+    hoverinfo: 'text',
+  }];
+  const layout = {
+    title: 'Redução estimada do preço da gasolina por estado (E30 → E32)',
+    geo: { scope: 'south america', fitbounds: 'locations', visible: false },
+    margin: { t: 40, b: 0 },
+  };
+  Plotly.newPlot('mapa', trace, layout, { responsive: true });
+}
+
+function renderRanking(dados) {
+  const campo = document.getElementById('ordenacao').value;
+  const ordenado = [...dados].sort((a, b) => a[campo] - b[campo]);
+  const cores = ordenado.map(d => d.reducao_rs_litro >= 0 ? '#2f9e44' : '#e03131');
+  const trace = [{
+    type: 'bar', orientation: 'h',
+    y: ordenado.map(d => `${d.estado} (${d.uf})`),
+    x: ordenado.map(d => d[campo]),
+    marker: { color: cores },
+    text: ordenado.map(d => campo === 'reducao_percentual' ? d[campo].toFixed(2) + '%' : 'R$ ' + d[campo].toFixed(3)),
+    textposition: 'outside',
+  }];
+  const layout = {
+    title: 'Ranking de estados', margin: { l: 160, t: 40 },
+    xaxis: { title: campo === 'reducao_percentual' ? 'Redução (%)' : 'Valor (R$/L)' },
+  };
+  Plotly.newPlot('ranking', trace, layout, { responsive: true });
+}
+
+function renderAntesDepois(dados) {
+  const ordenado = [...dados].sort((a, b) => b.reducao_rs_litro - a.reducao_rs_litro);
+  const traces = [
+    { type: 'bar', name: 'Atual (E30)', x: ordenado.map(d => d.uf), y: ordenado.map(d => d.preco_gasolina_c_atual), marker: { color: '#4C6EF5' } },
+    { type: 'bar', name: 'Estimado (E32)', x: ordenado.map(d => d.uf), y: ordenado.map(d => d.preco_gasolina_e32_estimado), marker: { color: '#40C057' } },
+  ];
+  const layout = { title: 'Preço atual x estimado (E32), por estado', barmode: 'group', margin: { t: 40 } };
+  Plotly.newPlot('antesDepois', traces, layout, { responsive: true });
+}
+
+function renderDispersao(dados) {
+  const regioes = [...new Set(dados.map(d => d.regiao))];
+  const cores = { 'Norte': '#F08C00', 'Nordeste': '#E8590C', 'Centro-Oeste': '#2F9E44', 'Sudeste': '#1971C2', 'Sul': '#5F3DC4' };
+  const traces = regioes.map(r => {
+    const subset = dados.filter(d => d.regiao === r);
+    return {
+      type: 'scatter', mode: 'markers+text', name: r,
+      x: subset.map(d => d.preco_etanol_hidratado),
+      y: subset.map(d => d.reducao_rs_litro),
+      text: subset.map(d => d.uf),
+      textposition: 'top center',
+      marker: { size: 12, color: cores[r] },
+    };
+  });
+  const layout = {
+    title: 'Preço do etanol x redução estimada',
+    xaxis: { title: 'Preço do etanol hidratado (R$/L)' },
+    yaxis: { title: 'Redução estimada (R$/L)' },
+    margin: { t: 40 },
+  };
+  Plotly.newPlot('dispersao', traces, layout, { responsive: true });
+}
+
+function atualizarTudo() {
+  const dados = dadosFiltrados();
+  renderMapa(dados);
+  renderRanking(dados);
+  renderAntesDepois(dados);
+  renderDispersao(dados);
+}
+
+fetch(GEOJSON_URL)
+  .then(r => r.json())
+  .then(geo => { geojsonCache = geo; atualizarTudo(); })
+  .catch(err => {
+    console.error('Não foi possível carregar o geojson dos estados:', err);
+    document.getElementById('mapa').innerHTML =
+      '<p style="padding:20px;color:#888;">Mapa indisponível offline (requer internet para carregar o contorno dos estados). Os demais gráficos funcionam normalmente.</p>';
+    renderRanking(DADOS); renderAntesDepois(DADOS); renderDispersao(DADOS);
+  });
+</script>
+
+</body>
+</html>

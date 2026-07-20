@@ -1,0 +1,28 @@
+uf,estado,regiao,preco_gasolina_c_atual,preco_etanol_hidratado
+AC,Acre,Norte,8.60,5.20
+AP,Amapá,Norte,7.90,4.90
+AM,Amazonas,Norte,7.70,4.95
+PA,Pará,Norte,7.20,4.60
+RO,Rondônia,Norte,7.50,5.56
+RR,Roraima,Norte,8.99,5.35
+TO,Tocantins,Norte,6.95,4.30
+AL,Alagoas,Nordeste,6.90,5.05
+BA,Bahia,Nordeste,6.70,4.60
+CE,Ceará,Nordeste,6.85,4.75
+MA,Maranhão,Nordeste,6.80,4.55
+PB,Paraíba,Nordeste,6.75,4.70
+PE,Pernambuco,Nordeste,6.95,4.90
+PI,Piauí,Nordeste,6.90,4.65
+RN,Rio Grande do Norte,Nordeste,6.80,4.60
+SE,Sergipe,Nordeste,6.75,4.55
+DF,Distrito Federal,Centro-Oeste,6.30,4.01
+GO,Goiás,Centro-Oeste,6.20,3.97
+MT,Mato Grosso,Centro-Oeste,6.73,3.65
+MS,Mato Grosso do Sul,Centro-Oeste,6.10,3.75
+ES,Espírito Santo,Sudeste,6.40,4.20
+MG,Minas Gerais,Sudeste,6.35,4.19
+RJ,Rio de Janeiro,Sudeste,6.55,4.35
+SP,São Paulo,Sudeste,5.90,3.81
+PR,Paraná,Sul,6.15,3.85
+RS,Rio Grande do Sul,Sul,6.60,4.85
+SC,Santa Catarina,Sul,6.25,4.34
